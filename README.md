@@ -1,4 +1,6 @@
-# 机加工 APS 排程工作台
+# APS-mini 机加工排程工作台
+
+try for mini aps
 
 本工程依据《机加工轻量排程 WorkBuddy 实施需求书》记录的演示流程重新实现。前端采用 Vue 3 和 Vite，后端采用 Java 17、Spring Boot、Maven 和 MyBatis-Plus，PostgreSQL 保存工作区和排程版本，OR-Tools CP-SAT 在后端本地运行。排程、比较和发布均可独立于大模型使用。
 
@@ -101,3 +103,5 @@ git log --oneline --decorate -10
 `git add -p` 用于选择已跟踪文本文件的改动。新增文件或更新 Word、PDF 时，用 `git add -- "文件路径"` 指定要提交的文件。如果 Git 提示缺少作者身份，可在此仓库运行 `git config --local user.name "你的姓名"` 和 `git config --local user.email "你的提交邮箱"`。
 
 本项目的初始快照标记为 `baseline-2026-12-05`。可用 `git diff --stat baseline-2026-12-05 HEAD` 查看此后各文件的累计改动，用 `git log --follow -- "文件路径"` 查看某个文件的提交记录。工单、报工和排程发布记录保存在 PostgreSQL，通过工作台的“方案版本”查看业务计划历史。
+
+本地提交后，运行 `git push origin main` 可把版本记录同步到 [GitHub 项目仓库](https://github.com/frizzy-Y/APS-mini)。
