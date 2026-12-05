@@ -1,0 +1,5 @@
+[
+  {"id": "WO-004", "productId": "P-GEAR", "quantity": 30, "totalHours": 15, "dueDate": "2026-12-03", "priority": "P1"},
+  {"id": "WO-005", "productId": "P-SHAFT", "quantity": 20, "totalHours": 8, "dueDate": "2026-12-08", "priority": "P2"},
+  {"id": "WO-006", "productId": "P-GEAR", "quantity": 50, "totalHours": 25, "dueDate": "2026-12-10", "priority": "P3"}
+]

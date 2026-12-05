@@ -1,0 +1,38 @@
+{
+  "startDate": "2026-11-25",
+  "calendar": {"weekdays": [1, 2, 3, 4, 5], "exceptions": {}},
+  "machines": [
+    {"id": "CK6140", "name": "数控车床 CK6140", "type": "数控车床", "capability": "车削", "dailyHours": 8, "active": true},
+    {"id": "CK6150", "name": "数控车床 CK6150", "type": "数控车床", "capability": "车削", "dailyHours": 8, "active": true},
+    {"id": "X5032", "name": "立式铣床 X5032", "type": "立式铣床", "capability": "铣削", "dailyHours": 8, "active": true},
+    {"id": "M1432", "name": "万能外圆磨床 M1432", "type": "万能外圆磨床", "capability": "磨削", "dailyHours": 8, "active": true}
+  ],
+  "suppliers": [
+    {"id": "SUP-HT", "name": "热处理协作厂", "capability": "热处理", "active": true, "bands": [
+      {"minQty": 1, "maxQty": 100, "days": 2},
+      {"minQty": 101, "maxQty": 500, "days": 4},
+      {"minQty": 501, "maxQty": null, "days": null}
+    ]},
+    {"id": "SUP-SF", "name": "表面处理协作厂", "capability": "表面处理", "active": true, "bands": [
+      {"minQty": 1, "maxQty": 200, "days": 3},
+      {"minQty": 201, "maxQty": 1000, "days": 5},
+      {"minQty": 1001, "maxQty": null, "days": null}
+    ]}
+  ],
+  "products": [
+    {"id": "P-SHAFT", "name": "传动轴", "steps": [
+      {"id": "OP10", "name": "车削", "capability": "车削", "type": "INTERNAL", "share": 60, "resources": [{"id": "CK6140", "share": 50}, {"id": "CK6150", "share": 50}]},
+      {"id": "OP20", "name": "铣削", "capability": "铣削", "type": "INTERNAL", "share": 40, "resources": [{"id": "X5032", "share": 100}]}
+    ]},
+    {"id": "P-GEAR", "name": "齿轮", "steps": [
+      {"id": "OP10", "name": "车削", "capability": "车削", "type": "INTERNAL", "share": 50, "resources": [{"id": "CK6140", "share": 50}, {"id": "CK6150", "share": 50}]},
+      {"id": "OP20", "name": "磨削", "capability": "磨削", "type": "INTERNAL", "share": 30, "resources": [{"id": "M1432", "share": 100}]},
+      {"id": "OP30", "name": "热处理", "capability": "热处理", "type": "OUTSOURCE", "share": 20, "resources": [{"id": "SUP-HT", "share": 100}]}
+    ]}
+  ],
+  "orders": [
+    {"id": "WO-001", "productId": "P-SHAFT", "quantity": 5, "totalHours": 2, "dueDate": "2026-11-26", "priority": "P2"}
+  ],
+  "feedback": [],
+  "losses": []
+}
