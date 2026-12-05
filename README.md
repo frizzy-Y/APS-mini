@@ -35,6 +35,30 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-dev.ps1
 
 开发版与 8766 端口的演示版共用本机 PostgreSQL 进程，各自使用独立的业务表。结束开发服务后数据库继续运行。
 
+### 单独启动 Vue 前端
+
+在 IDEA 启动 **APS 本地开发** 后，新开一个终端，从项目根目录运行：
+
+```powershell
+.\frontend\start-local.cmd
+```
+
+打开 <http://127.0.0.1:5173/>。这个页面从 8767 的开发后端读取工单。编辑并保存 `frontend/src` 中的 Vue 文件，浏览器会自动更新。在启动前端的终端按 Ctrl+C 可结束 Vite，后端仍由 IDEA 控制。
+
+### 查看本地 PostgreSQL 业务表
+
+首次运行时，`scripts/start-postgres.ps1` 会准备便携 PostgreSQL、初始化数据目录并启动数据库。开发后端连接成功后执行 `backend/src/main/resources/schema.sql`。工单表是 `aps_dev.aps_work_order`，设备表是 `aps_dev.aps_machine`，产品工序表是 `aps_dev.aps_product_step`。
+
+在 IDEA 的 **数据库 → + → 数据源 → PostgreSQL** 中填写主机 `127.0.0.1`、端口 `55437`、数据库 `postgres` 和用户 `aps_local`。密码取自本机 `.local/db.password`。测试连接后，在 **Schemas（模式）** 勾选 `aps_dev`，展开 **Tables（表）** 即可查看数据。
+
+如果使用命令行，在项目根目录运行 `.\scripts\db-console.cmd`。它使用 `.tools/pg-client/bin/psql.exe` 或 PATH 中的 `psql.exe`，自动连接上述开发区。如果在另一台机器上需要安装 psql，可以从 PostgreSQL 的 [Windows 下载页](https://www.postgresql.org/download/windows/) 获取客户端。
+
+在 `postgres=>` 或 `postgres=#` 提示符下输入 `\dt` 查看表，输入 `\q` 退出。下面这条查询可核对工单的件数与交期：
+
+```sql
+SELECT id, quantity, due_date FROM aps_dev.aps_work_order ORDER BY id;
+```
+
 ## 第一次试排
 
 1. 打开工作台，确认开始日期为 2026-11-25。示例工单 WO-001 为 5 件传动轴，整单工时 2 小时，交期 2026-11-26。
@@ -83,7 +107,7 @@ Vite 将 `/api` 请求转发到本机 8766 端口。后端会在连接的 Postgr
 
 ## 对照演示验收
 
-后端已用实际 PostgreSQL 17 和 Windows 版 OR-Tools 验证。Maven 通过 13 项测试，其中 11 项覆盖排程规则，另外两项覆盖演示数据、API 和数据库事务。下面按需求编号列出复核位置和已核实的结果。
+后端已用实际 PostgreSQL 17 和 Windows 版 OR-Tools 验证。Maven 通过 14 项测试，其中 11 项覆盖排程规则，另外 3 项覆盖演示数据、API 与数据库事务、旧工作区拆表升级。下面按需求编号列出复核位置和已核实的结果。
 
 另在隔离数据库中以 Edge 浏览器验证了从 ERP 导入并勾选工单、试算、检查日负荷与甘特、发布、导入 MES 样例、重排并比较版本的流程。样例中 CK6140 首日负荷为 9%，剩余 7.28 小时。主演示库只预留了 WO-001 的候选 V1，供计划员自行审核。
 
