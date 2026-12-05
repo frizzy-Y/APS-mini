@@ -21,6 +21,20 @@ $env:SPRING_DATASOURCE_PASSWORD = (Get-Credential -UserName aps -Message 'Postgr
 
 执行 `.\scripts\stop.ps1` 可停止本项目的本地服务，并保留数据库。修改源码后可停止服务，再运行 `.\scripts\start.ps1 -Rebuild`。后端日志在 `.local/spring.log` 和 `.local/spring.err.log`。
 
+## 在 IDEA 中运行当前源码（Windows）
+
+1. 用 IDEA 打开含有根 `pom.xml` 的项目目录。在窗口顶部的运行配置下拉框选择 **APS 本地开发**，点击旁边的绿色三角 ▶。
+2. 在底部 **运行** 窗口查看构建和启动日志。看到 `Started ApsApplication` 后打开 <http://127.0.0.1:8767/>。进入「工单排程」即可查看开发库的工单。
+3. 点击 **运行** 窗口中的红色方块 ■ 结束开发服务。保存 Java 或 Vue 修改后，再点 ▶ 重新构建和运行。开发数据保存在 PostgreSQL 的 `aps_dev` 模式中，下次启动仍可使用。
+
+同一个入口也可以在 IDEA 的 PowerShell 终端从项目根目录运行，用 Ctrl+C 停止：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-dev.ps1
+```
+
+开发版与 8766 端口的演示版共用本机 PostgreSQL 进程，各自使用独立的业务表。结束开发服务后数据库继续运行。
+
 ## 第一次试排
 
 1. 打开工作台，确认开始日期为 2026-11-25。示例工单 WO-001 为 5 件传动轴，整单工时 2 小时，交期 2026-11-26。
