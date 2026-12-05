@@ -38,7 +38,12 @@ public class PlanningService implements ApplicationRunner {
     public void run(ApplicationArguments args) throws IOException {
         try (var stream = new ClassPathResource("demo.json").getInputStream()) {
             PlanningInput seed = json.readValue(stream, PlanningInput.class);
-            workspaces.initialize(encode(seed));
+            String snapshot = encode(seed);
+            transaction.executeWithoutResult(tx -> {
+                if (workspaces.initialize(snapshot) == 1) {
+                    workspaces.insertCatalog(snapshot);
+                }
+            });
         }
     }
 
@@ -50,10 +55,10 @@ public class PlanningService implements ApplicationRunner {
         validateEdit(edit);
         String snapshot = encode(edit.input());
         return transaction.execute(tx -> {
-            WorkspaceMapper.Row previous = workspaces.lock();
+            WorkspaceMapper.Head previous = workspaces.lock();
             requireRevision(previous, edit.revision());
             requirePublishedWork(edit.input(), previous.publishedId());
-            workspaces.replace(snapshot, previous.publishedId());
+            replaceWorkspace(snapshot, previous.publishedId());
             return view(workspaces.current());
         });
     }
@@ -62,7 +67,7 @@ public class PlanningService implements ApplicationRunner {
         validateEdit(edit);
         String snapshot = encode(edit.input());
         Plan matching = transaction.execute(tx -> {
-            WorkspaceMapper.Row observed = workspaces.lock();
+            WorkspaceMapper.Head observed = workspaces.lock();
             requireRevision(observed, edit.revision());
             requirePublishedWork(edit.input(), observed.publishedId());
             Long id = plans.findDraft(edit.revision(), snapshot);
@@ -76,7 +81,7 @@ public class PlanningService implements ApplicationRunner {
         }
         String output = encode(result);
         return transaction.execute(tx -> {
-            WorkspaceMapper.Row head = workspaces.lock();
+            WorkspaceMapper.Head head = workspaces.lock();
             requireRevision(head, edit.revision());
             Long existing = plans.findDraft(edit.revision(), snapshot);
             long id = existing != null ? existing : plans.create(head.publishedId(), head.revision(), snapshot, output);
@@ -100,7 +105,7 @@ public class PlanningService implements ApplicationRunner {
 
     public Plan publish(long id) {
         return transaction.execute(tx -> {
-            WorkspaceMapper.Row head = workspaces.lock();
+            WorkspaceMapper.Head head = workspaces.lock();
             if (Objects.equals(id, head.publishedId())) {
                 return plan(id);
             }
@@ -116,7 +121,7 @@ public class PlanningService implements ApplicationRunner {
                 plans.changeStatus(head.publishedId(), "ARCHIVED");
             }
             plans.changeStatus(id, "PUBLISHED");
-            workspaces.replace(draft.getInputJson(), id);
+            replaceWorkspace(draft.getInputJson(), id);
             return plan(id);
         });
     }
@@ -164,7 +169,17 @@ public class PlanningService implements ApplicationRunner {
         }
     }
 
-    private void requireRevision(WorkspaceMapper.Row head, long expected) {
+    // Call after locking the singleton workspace. Children belong to this active catalog;
+    // immutable plan snapshots and their references are kept separately in aps_plan.
+    private void replaceWorkspace(String snapshot, Long publishedId) {
+        workspaces.clearOrders();
+        workspaces.clearProducts();
+        workspaces.clearMachines();
+        workspaces.insertCatalog(snapshot);
+        workspaces.replace(snapshot, publishedId);
+    }
+
+    private void requireRevision(WorkspaceMapper.Head head, long expected) {
         if (head.revision() != expected) {
             throw new ApiFailure(CONFLICT, "工作区版本已从 " + expected + " 更新为 " + head.revision()
                     + "，请刷新数据并重新试算。");
